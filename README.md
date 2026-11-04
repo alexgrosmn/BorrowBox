@@ -1,4 +1,4 @@
-![BorrowBox logo](logo.png)
+![BorrowBox logo](logo-white.png)
 
 # BorrowBox
 
