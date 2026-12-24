@@ -194,6 +194,17 @@
       grid-template-columns:1fr 1fr;
       gap:16px
   }
+  .settings-grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+      gap:16px
+  }
+  .settings-grid h4{ margin-top:0 }
+  .settings-grid input:not([type="checkbox"]){
+      display:block;
+      width:100%;
+      margin:4px 0 12px
+  }
   .trans-card{
       background:var(--card);
       padding:12px;
@@ -265,6 +276,7 @@
     .home-grid{grid-template-columns:repeat(2,1fr)}
     .center-logo img{height:240px}
     .detail-main{flex-direction:column}
+    .detail-info{width:100%}
     .detail-main img{width:100%;height:300px}
     .layout{grid-template-columns:1fr}
     .right-actions{right:10px; top:10px}
@@ -272,6 +284,14 @@
 
   body.page main{ margin-top:160px; }
   body.home main{ margin-top:110px; }
+
+  @media (max-width:700px){
+    body.home .center-logo img{ height:auto; width:88vw; max-width:420px; }
+    body.home .center-logo{ transform:translateX(-50%); top:50px; }
+    body.home main{ margin-top:130px; }
+    .dash-grid{ grid-template-columns:1fr; }
+    .trans-card img{ margin-left:0 !important; }
+  }
 
   a:focus, button:focus, input:focus, select:focus, textarea:focus{ outline: 3px solid rgba(36,102,255,0.14); outline-offset:2px; }
   
@@ -444,8 +464,6 @@
   .contact-grid{ grid-template-columns:1fr; }
 }
 </style>
-
-</style>
 </head>
 <body class="home">
 
@@ -463,7 +481,7 @@
 </div>
 
 <!-- Sidebar -->
-<div id="sidebar" class="sidebar" aria-hidden="true">
+<div id="sidebar" class="sidebar">
   <nav class="nav">
     <a href="#/" data-route>Home</a>
     <a href="#/shop" data-route>Shop</a>
@@ -612,7 +630,7 @@
     <div class="panel-fill" style="margin-top:12px">
       <div class="detail">
         <div class="detail-main">
-          <img id="itemImage" src="" alt="Item image">
+          <img id="itemImage" alt="Item image">
           <div class="detail-info">
             <h2 id="itemName">Item name</h2>
             <p id="itemShort" class="muted" style="display:none"></p>
@@ -643,7 +661,7 @@
   <div id="sellerModal" class="modal-bg">
     <div class="modal">
       <h3 id="sellerModalName">Seller</h3>
-      <div id="sellerStats" class="muted-small">Sold: 0 • Leased: 0 • Lended: 0</div>
+      <div id="sellerStats" class="muted-small">Sold: 0 • Rented out: 0 • Lent: 0</div>
       <div style="margin-top:12px">
         <h4>Reviews</h4>
         <div id="sellerReviews"></div>
@@ -665,7 +683,7 @@
         <option value="rent">Rent</option>
       </select>
 
-      <div id="priceRent" style="display:none"><label for="ai_rentweek">Price per week (if renting)</label><input id="ai_rentweek" type="text" placeholder="$0/week" /></div>
+      <div id="priceRent" style="display:none"><label for="ai_rentweek">Price per week ($)</label><input id="ai_rentweek" type="number" min="0" step="0.01" placeholder="0" /></div>
 
       <label for="ai_long">Description</label><textarea id="ai_long"></textarea>
 
@@ -674,7 +692,7 @@
 
       <label for="ai_delivery">Estimated delivery time (for drop-off) — e.g., "30 mins", "2 hours"</label><input id="ai_delivery" type="text" placeholder="Optional — seller's estimated delivery time" />
 
-      <input id="ai_seller" type="hidden" required /> 
+      <input id="ai_seller" type="hidden" />
       
       <label>Item listed by:</label>
       <div id="ai_sellerDisplay" style="padding: 10px; border: 1px solid #e6e9ef; border-radius: 8px; background: #f9f9f9;">
@@ -814,7 +832,7 @@
             123 Borrow Lane, Toronto, ON, Canada</p>
   </div>
   <div class="contact-form">
-  <form>
+  <form id="contactForm">
   <label>Name</label>
   <input placeholder="Your name" required="" type="text"/>
   <label>Email</label>
@@ -883,7 +901,7 @@
       <label for="edit_type">Type</label>
       <select id="edit_type"><option value="borrow">Borrow</option><option value="rent">Rent</option></select>
       
-      <div id="edit_priceRent" style="display:none"><label for="edit_rent">Price per week</label><input id="edit_rent" type="text" /></div>
+      <div id="edit_priceRent" style="display:none"><label for="edit_rent">Price per week ($)</label><input id="edit_rent" type="number" min="0" step="0.01" /></div>
 
       <label for="edit_long">Description</label><textarea id="edit_long"></textarea>
 
@@ -930,7 +948,7 @@
 
     <div class="panel-border">
       <h4>Privacy</h4>
-      <p>Your data is securely stored in local storage only.</p>
+      <p>Your data is stored only in this browser (local storage).</p>
       <button class="btn-accent" id="deleteAccountBtn" style="background:#d9534f;">Delete Account</button>
     </div>
   </div>
@@ -942,22 +960,25 @@
 
 <script>
 const dom = id => document.getElementById(id);
+const esc = text => String(text).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const NO_IMAGE = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="420" height="320"><rect width="100%" height="100%" fill="#eef0f4"/><text x="50%" y="50%" text-anchor="middle" dominant-baseline="middle" font-family="sans-serif" font-size="28" fill="#6b7280">No image</text></svg>');
+const imageOf = item => (item && item.image && !item.image.includes('via.placeholder.com')) ? item.image : NO_IMAGE;
 
 /* initial data (localStorage) */
 function initialData(){
-  if(!localStorage.getItem('bb_items')){
-    localStorage.setItem('bb_items', JSON.stringify([])); 
-  }
+  if(!localStorage.getItem('bb_items')){
+    localStorage.setItem('bb_items', JSON.stringify([])); 
+  }
   
-  if(!localStorage.getItem('bb_users')) {
+  if(!localStorage.getItem('bb_users')) {
     localStorage.setItem('bb_users', JSON.stringify([]));
   }
   
-  if(!localStorage.getItem('bb_sellers')) {
-    localStorage.setItem('bb_sellers', JSON.stringify([]));
-  }
+  if(!localStorage.getItem('bb_sellers')) {
+    localStorage.setItem('bb_sellers', JSON.stringify([]));
+  }
   
-  if(!localStorage.getItem('bb_transactions')) {
+  if(!localStorage.getItem('bb_transactions')) {
     localStorage.setItem('bb_transactions', JSON.stringify([]));
   }
 }
@@ -1011,8 +1032,9 @@ function route(){
     const id = hash.split('/')[2]; renderCheckout(id); showPage('#page-checkout');
   } else if(hash === '#/' ) showPage('#page-home');
   else if(hash === '#/shop') { renderShop(); showPage('#page-shop'); }
-  else if(hash === '#/add') { showPage('#page-add'); prefillAddItemForm(); }
+  else if(hash === '#/add') { showPage('#page-add'); prefillAddItemForm(); }
   else if(hash === '#/dashboard') { renderDashboard(); showPage('#page-dashboard'); }
+  else if(hash === '#/settings') { renderSettings(); showPage('#page-settings'); }
   else if(hash === '#/guidelines') showPage('#page-guidelines');
   else if(hash === '#/about') showPage('#page-about');
   else if(hash === '#/contact') showPage('#page-contact');
@@ -1079,10 +1101,6 @@ dom('searchBtn').addEventListener('click', doMainSearch);
 dom('searchInput').addEventListener('keydown', e=> { if(e.key==='Enter') doMainSearch(); });
 
 function renderSettings() {
-  document.querySelectorAll('main .page').forEach(p => p.style.display = 'none');
-  const settingsPage = document.getElementById('page-settings');
-  if (settingsPage) settingsPage.style.display = 'block';
-  document.body.classList.add('page');
   const user = getCurrentUser();
   if (user) {
     const nameInput = document.getElementById('settingsNameInput');
@@ -1114,18 +1132,21 @@ saveSettingsBtn?.addEventListener('click', () => {
   }
 
   const users = JSON.parse(localStorage.getItem('bb_users') || '[]');
-const index = users.findIndex(u => u.email === user.email);
+  if (newEmail !== user.email && users.some(u => u.email === newEmail)) {
+    alert("That email is already registered.");
+    return;
+  }
 
-const oldEmail = user.email;
-user.name = newName;
-user.email = newEmail;
-localStorage.setItem('bb_current', JSON.stringify(user));
+  const index = users.findIndex(u => u.email === user.email);
+  user.name = newName;
+  user.email = newEmail;
+  localStorage.setItem('bb_current', JSON.stringify(user));
 
-if (index !== -1) {
-  users[index].name = newName;
-  users[index].email = newEmail;
-  localStorage.setItem('bb_users', JSON.stringify(users));
-}
+  if (index !== -1) {
+    users[index].name = newName;
+    users[index].email = newEmail;
+    localStorage.setItem('bb_users', JSON.stringify(users));
+  }
 
   alert("Profile updated successfully!");
   updateLoginDependentUI();
@@ -1184,19 +1205,6 @@ deleteAccountBtn?.addEventListener('click', () => {
   location.hash = '#/';
 });
 
-function renderGuidelines() {
-    dom('content').innerHTML = dom('page-guidelines').innerHTML;
-}
-
-function renderContact() {
-    dom('content').innerHTML = dom('page-contact').innerHTML;
-}
-
-function renderAbout() {
-    dom('content').innerHTML = dom('page-about').innerHTML;
-}
-
-
 /* Shop rendering */
 function renderShop(){
   const items = JSON.parse(localStorage.getItem('bb_items')||'[]');
@@ -1238,9 +1246,9 @@ function renderShop(){
   filtered.forEach(it=>{
     const div = document.createElement('div'); div.className='item-card';
     const ratingDisplay = getAverageRatingDisplay(it.seller);
-    const priceDisplay = it.type === 'rent' ? '$' + it.rentWeek + '/week • rent' : 'Free to borrow';
+    const priceDisplay = it.type === 'rent' ? '$' + esc(it.rentWeek) + '/week • rent' : 'Free to borrow';
 
-    div.innerHTML = `<img src="${it.image||'https://via.placeholder.com/400x240?text=No+image'}"><div style="padding-top:8px"><strong>${it.title}</strong><div class="small muted">${it.category} • Seller: ${it.seller}${ratingDisplay}</div><div class="price">${priceDisplay}</div></div>`;
+    div.innerHTML = `<img src="${esc(imageOf(it))}" alt="${esc(it.title)}"><div style="padding-top:8px"><strong>${esc(it.title)}</strong><div class="small muted">${it.category} • Seller: ${esc(it.seller)}${ratingDisplay}</div><div class="price">${priceDisplay}</div></div>`;
     
     div.addEventListener('click', ()=> location.hash = '#/item/'+it.id);
     grid.appendChild(div);
@@ -1256,10 +1264,10 @@ function renderItem(id){
   const it = items.find(i=>i.id===id);
   if(!it){ alert('Item not found.'); location.hash = '#/shop'; return; }
   currentItem = it;
-  dom('itemImage').src = it.image || 'https://via.placeholder.com/420x320';
+  dom('itemImage').src = imageOf(it);
   dom('itemName').textContent = it.title;
   dom('itemLong').textContent = it.long || '';
-  dom('sellerLink').innerHTML = it.seller + getAverageRatingDisplay(it.seller);
+  dom('sellerLink').innerHTML = esc(it.seller) + getAverageRatingDisplay(it.seller);
   dom('sellerLink').onclick = (e)=>{ e.preventDefault(); showSeller(it.seller); }
   dom('deliveryEstimateInfo').textContent = it.deliveryEstimate ? `Seller's estimated drop-off time: ${it.deliveryEstimate}` : '';
   const priceBlock = dom('priceBlock');
@@ -1267,7 +1275,7 @@ function renderItem(id){
   actionButtons.innerHTML = '';
 
   if(it.type === 'rent'){
-    priceBlock.innerHTML = `<div class="price">$${it.rentWeek} / week — For rent</div>`;
+    priceBlock.innerHTML = `<div class="price">$${esc(it.rentWeek)} / week — For rent</div>`;
     const b = document.createElement('button'); b.className='btn primary'; b.textContent='Rent'; b.onclick = ()=> startCheckout('rent');
     actionButtons.appendChild(b);
   } else {
@@ -1279,27 +1287,26 @@ function renderItem(id){
   const reviewWrap = dom('reviewFormWrap');
   const user = getCurrentUser();
   reviewWrap.innerHTML = '';
-  reviewWrap.innerHTML = '';
-  if(user){
-    reviewWrap.innerHTML = `
-    <div style="max-width: 480px; margin-top:0">
-        
-        <h4>Rate this item</h4>
-        <div class="star-rating" id="reviewStars">
-            <input type="radio" id="star5" name="rating" value="5" /><label for="star5" title="5 stars">★</label>
-            <input type="radio" id="star4" name="rating" value="4" /><label for="star4" title="4 stars">★</label>
-            <input type="radio" id="star3" name="rating" value="3" /><label for="star3" title="3 stars">★</label>
-            <input type="radio" id="star2" name="rating" value="2" /><label for="star2" title="2 stars">★</label>
-            <input type="radio" id="star1" name="rating" value="1" /><label for="star1" title="1 star">★</label>
-        </div>
-        
-        <textarea id="revText" placeholder="Write a short review..."></textarea>
-        <div style="margin-top:6px">
-            <button class="btn" id="submitReview">Submit review</button>
-        </div>
-    </div>
-    `;
- dom('submitReview').onclick = ()=> {
+  if(user){
+    reviewWrap.innerHTML = `
+    <div style="max-width: 480px; margin-top:0">
+        
+        <h4>Rate this item</h4>
+        <div class="star-rating" id="reviewStars">
+            <input type="radio" id="star5" name="rating" value="5" /><label for="star5" title="5 stars">★</label>
+            <input type="radio" id="star4" name="rating" value="4" /><label for="star4" title="4 stars">★</label>
+            <input type="radio" id="star3" name="rating" value="3" /><label for="star3" title="3 stars">★</label>
+            <input type="radio" id="star2" name="rating" value="2" /><label for="star2" title="2 stars">★</label>
+            <input type="radio" id="star1" name="rating" value="1" /><label for="star1" title="1 star">★</label>
+        </div>
+        
+        <textarea id="revText" placeholder="Write a short review..."></textarea>
+        <div style="margin-top:6px">
+            <button class="btn" id="submitReview">Submit review</button>
+        </div>
+    </div>
+    `;
+    dom('submitReview').onclick = ()=> {
       const text = dom('revText').value.trim();
       const ratingInput = document.querySelector('#reviewStars input[name="rating"]:checked');
       const rating = ratingInput ? parseInt(ratingInput.value) : 0;
@@ -1352,7 +1359,7 @@ function showSeller(name){
   ensureSellerExists(name);
   let seller = findSeller(name);
   dom('sellerModalName').textContent = seller.name;
-  dom('sellerStats').textContent = `Sold: ${seller.sold} • Leased: ${seller.leased} • Lended: ${seller.lended}`;
+  dom('sellerStats').textContent = `Sold: ${seller.sold} • Rented out: ${seller.leased} • Lent: ${seller.lended}`;
   
   const rv = dom('sellerReviews'); 
   rv.innerHTML = '';
@@ -1361,7 +1368,6 @@ function showSeller(name){
 
   if(reviews.length === 0) {
       rv.innerHTML = '<div class="muted-small">No reviews yet.</div>';
-      return;
   }
   
   reviews.slice().reverse().forEach(r => {
@@ -1380,11 +1386,11 @@ function showSeller(name){
           <div style="display:flex; justify-content:space-between; align-items:center;">
               <div style="display:flex; align-items:center; gap:8px;">
                   ${starHTML}
-                  <strong>${r.by}</strong> 
+                  <strong>${esc(r.by)}</strong>
               </div>
               <div class="muted-small">${new Date(r.date).toLocaleDateString()}</div>
           </div>
-          <p style="margin-top:4px; margin-bottom:0;">${r.text}</p>
+          <p style="margin-top:4px; margin-bottom:0;">${esc(r.text)}</p>
       `;
       rv.appendChild(d);
   });
@@ -1443,6 +1449,8 @@ if (dom('ai_type')) dom('ai_type').dispatchEvent(new Event('change'));
 if(dom('addItemForm')) {
   dom('addItemForm').addEventListener('submit', async (e)=>{
     e.preventDefault();
+    if(!getCurrentUser()){ dom('loginModal').style.display = 'flex'; return; }
+    if(dom('ai_type').value === 'rent' && !dom('ai_rentweek').value) return alert('Enter a price per week.');
     const items = JSON.parse(localStorage.getItem('bb_items')||'[]');
     const id = 'i'+Date.now();
     let imageSrc = (dom('ai_image') ? dom('ai_image').value.trim() : '');
@@ -1455,14 +1463,12 @@ if(dom('addItemForm')) {
         reader.readAsDataURL(file);
       });
     }
-    if(!imageSrc) imageSrc = 'https://via.placeholder.com/420x320?text=Item';
     const typeVal = (dom('ai_type').value === 'borrow' ? 'borrow' : dom('ai_type').value);
     const newItem = {
       id,
       title: dom('ai_title').value,
       category: dom('ai_category').value,
       type: typeVal,
-      price: dom('ai_price') ? dom('ai_price').value : '',
       rentWeek: dom('ai_rentweek') ? dom('ai_rentweek').value : '',
       short: '', 
       long: dom('ai_long').value,
@@ -1503,9 +1509,9 @@ function renderCheckout(id){
   
   dom('checkoutForm').setAttribute('data-item', JSON.stringify(it));
     
-  dom('checkoutSummary').innerHTML = `<strong>${it.title}</strong><div class="small muted">${it.seller} • ${it.category}</div><div style="margin-top:8px">${pending.mode==='rent' ? '<strong>Rent • $'+it.rentWeek+'/week</strong>' : '<strong>Borrow • Free</strong>'}</div>`;
-  dom('checkoutAddress').value = '';
-  dom('checkoutTime').value = '';
+  dom('checkoutSummary').innerHTML = `<strong>${esc(it.title)}</strong><div class="small muted">${esc(it.seller)} • ${it.category}</div><div style="margin-top:8px">${it.type==='rent' ? '<strong>Rent • $'+esc(it.rentWeek)+'/week</strong>' : '<strong>Borrow • Free</strong>'}</div>`;
+  dom('checkoutForm').reset();
+  dom('checkoutForm').querySelectorAll('input, button').forEach(el => el.disabled = false);
   dom('dropInfo').style.display='none';
   dom('checkoutResult').innerHTML = '';
   
@@ -1524,12 +1530,11 @@ if(dom('checkoutForm')) {
     const itemId = location.hash.split('/')[2]; 
     const allItems = JSON.parse(localStorage.getItem('bb_items') || '[]');
     const checkoutItem = allItems.find(item => item.id === itemId);
-    const pending = JSON.parse(sessionStorage.getItem('bb_pending')||'{}');
     const user = getCurrentUser();
     if(!checkoutItem || !user) {
-        result.innerHTML = '<span style="color:red">Error: No item or user data found.</span>';
-        return;
-    }
+        result.innerHTML = '<span style="color:red">Error: No item or user data found.</span>';
+        return;
+    }
     
     const address = dom('checkoutAddress').value.trim();
     const time = dom('checkoutTime').value.trim();
@@ -1541,15 +1546,15 @@ if(dom('checkoutForm')) {
             result.innerHTML = '<span style="color:red">Please enter a meeting address and time for a neutral location.</span>';
             return;
         }
-        confirmationMessage = `Your meeting for <strong>${checkoutItem.title}</strong> is confirmed. Meeting at <strong>${address}</strong> at <strong>${time}</strong>.`;
+        confirmationMessage = `Your meeting for <strong>${esc(checkoutItem.title)}</strong> is confirmed. Meeting at <strong>${esc(address)}</strong> at <strong>${time}</strong>.`;
         txAddressDetail = address;
     } else if (selectedDelivery === 'home') {
         const sellerAddress = getSellerAddress(checkoutItem.seller);
-        confirmationMessage = `Your purchase of <strong>${checkoutItem.title}</strong> is confirmed. The seller's location is <strong>${sellerAddress}</strong>. Please contact the seller to arrange a specific time.`;
+        confirmationMessage = `Your request for <strong>${esc(checkoutItem.title)}</strong> is confirmed. The seller's location is <strong>${sellerAddress}</strong>. Please contact the seller to arrange a specific time.`;
         txAddressDetail = sellerAddress;
     } else if (selectedDelivery === 'drop') {
         const dropCode = Math.floor(100000 + Math.random() * 900000);
-        confirmationMessage = `Your transaction for <strong>${checkoutItem.title}</strong> is confirmed. The drop-off code is: <strong>${dropCode}</strong>.`;
+        confirmationMessage = `Your transaction for <strong>${esc(checkoutItem.title)}</strong> is confirmed. The drop-off code is: <strong>${dropCode}</strong>.`;
         txAddressDetail = `Drop-off code: ${dropCode}`;
     }
     
@@ -1560,7 +1565,7 @@ if(dom('checkoutForm')) {
         itemTitle: checkoutItem.title, 
         seller: checkoutItem.seller, 
         buyer: user.name, 
-        mode: pending.mode, 
+        mode: checkoutItem.type, 
         delivery: selectedDelivery, 
         address: txAddressDetail,
         time: time, 
@@ -1569,7 +1574,7 @@ if(dom('checkoutForm')) {
     
     txs.unshift(tx);
     localStorage.setItem('bb_transactions', JSON.stringify(txs));
-    incrementSellerCounter(checkoutItem.seller, pending.mode);
+    incrementSellerCounter(checkoutItem.seller, checkoutItem.type);
     
     result.innerHTML = `<div class="panel-fill" style="margin-top:10px">${confirmationMessage}</div>`;
     sessionStorage.removeItem('bb_pending');
@@ -1610,17 +1615,17 @@ function renderDashboard(){
   <div class="trans-card" data-item-id="${it.id}" 
        style="display:flex;align-items:center;gap:12px;">
       <div style="flex:1;">
-          <strong>${it.title}</strong>
+          <strong>${esc(it.title)}</strong>
           <div class="small muted">
-              ${it.type==='rent' ? 'For rent $'+it.rentWeek+'/week' : 'Available to borrow'}
+              ${it.type==='rent' ? 'For rent $'+esc(it.rentWeek)+'/week' : 'Available to borrow'}
           </div>
           <div style="margin-top:8px">
               <button class="btn" data-action="edit">Edit</button> 
               <button class="btn" data-action="remove">Remove</button>
           </div>
       </div>
-      <img src="${it.image || 'https://via.placeholder.com/100x80?text=No+Image'}" 
-           alt="${it.title}" 
+      <img src="${esc(imageOf(it))}" 
+           alt="${esc(it.title)}" 
            style="width:100px;height:80px;object-fit:cover;border-radius:6px;
                   box-shadow:0 2px 6px rgba(0,0,0,0.1); margin-left:40px;" />
 
@@ -1632,25 +1637,25 @@ const myTx = txs.filter(t => t.buyer === user.name || t.seller === user.name);
 dom('myTrans').innerHTML = myTx.length ? myTx.map(t => {
   const items = JSON.parse(localStorage.getItem('bb_items') || '[]');
   const item = items.find(i => i.id === t.itemId);
-  const imgSrc = item && item.image ? item.image : 'https://via.placeholder.com/100x80?text=No+Image';
+  const imgSrc = esc(imageOf(item));
 
   return `
     <div class="trans-card" data-trans-id="${t.id}" 
          style="display:flex;align-items:center;gap:12px;">
         <div style="flex:1;">
-            <strong>${t.itemTitle}</strong>
+            <strong>${esc(t.itemTitle)}</strong>
             <div class="small muted">
-                ${t.mode} • ${t.delivery}${t.dropCode ? ' • code: '+t.dropCode : ''} 
+                ${t.mode} • ${t.delivery}
                 ${t.time ? ' • time: '+t.time : ''}
             </div>
-            <div class="small muted">Buyer: ${t.buyer} • Seller: ${t.seller}</div>
-            <div class="small muted">Meeting details: ${t.address || '(none)'}</div>
+            <div class="small muted">Buyer: ${esc(t.buyer)} • Seller: ${esc(t.seller)}</div>
+            <div class="small muted">Meeting details: ${esc(t.address || '(none)')}</div>
             <div style="margin-top:8px">
                 <button class="btn" data-action="clear">Clear</button>
             </div>
         </div>
         <img src="${imgSrc}" 
-             alt="${t.itemTitle}" 
+             alt="${esc(t.itemTitle)}" 
              style="width:100px;height:80px;object-fit:cover;border-radius:6px;
                     box-shadow:0 2px 6px rgba(0,0,0,0.1); margin-left:40px;" />
     </div>
@@ -1672,6 +1677,7 @@ function startEdit(id){
   dom('editItem_sellerName').value = it.seller || '';
   dom('editItem_sellerName').disabled = true;
   dom('edit_imageURL').value = '';
+  dom('edit_imageFile').value = '';
   dom('edit_priceRent').style.display = (it.type==='rent') ? 'block' : 'none';
   dom('editModal').style.display='flex';
 }
@@ -1687,6 +1693,7 @@ dom('editForm').addEventListener('submit', async (e)=> {
   let items = JSON.parse(localStorage.getItem('bb_items')||'[]');
   const idx = items.findIndex(i=>i.id===id);
   if(idx===-1) return alert('Item not found');
+  if(dom('edit_type').value === 'rent' && !dom('edit_rent').value) return alert('Enter a price per week.');
   const fileInput = dom('edit_imageFile');
   let newImage = '';
   if(fileInput && fileInput.files && fileInput.files[0]){
@@ -1698,19 +1705,19 @@ dom('editForm').addEventListener('submit', async (e)=> {
   } else {
     newImage = dom('edit_imageURL').value.trim();
   }
-items[idx].title = dom('editItem_title').value;
-items[idx].category = dom('edit_cat').value;
-items[idx].type = dom('edit_type').value;
-items[idx].rentWeek = dom('edit_rent').value;
-items[idx].long = dom('edit_long').value;
-items[idx].deliveryEstimate = dom('edit_delivery').value;
-items[idx].seller = dom('editItem_sellerName').value;
-if(newImage) items[idx].image = newImage;
-localStorage.setItem('bb_items', JSON.stringify(items));
-dom('editModal').style.display='none';
-alert('Item updated.');
-renderShop();
-renderDashboard();
+  items[idx].title = dom('editItem_title').value;
+  items[idx].category = dom('edit_cat').value;
+  items[idx].type = dom('edit_type').value;
+  items[idx].rentWeek = dom('edit_rent').value;
+  items[idx].long = dom('edit_long').value;
+  items[idx].deliveryEstimate = dom('edit_delivery').value;
+  items[idx].seller = dom('editItem_sellerName').value;
+  if(newImage) items[idx].image = newImage;
+  localStorage.setItem('bb_items', JSON.stringify(items));
+  dom('editModal').style.display='none';
+  alert('Item updated.');
+  renderShop();
+  renderDashboard();
 });
 
 function removeItem(id){
@@ -1796,17 +1803,6 @@ function setCurrentUser(user) {
     }
 }
 
-function triggerLogin(after){
-  dom('loginModal').style.display='flex';
-  const old = localStorage.getItem('bb_current');
-  const watcher = setInterval(()=> {
-    if(localStorage.getItem('bb_current') !== old){
-      clearInterval(watcher);
-      if(after) after();
-    }
-  },200);
-}
-
 function updateFooterVisibility(){
   const footer = dom('globalContactFooter');
   const hash = location.hash || '#/';
@@ -1881,7 +1877,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 });
 
- const settingsModal = document.getElementById('settingsModal');
+const settingsModal = document.getElementById('settingsModal');
 const openSettingsModal = document.getElementById('openSettingsModal');
 const closeSettings = document.getElementById('closeSettings');
 const openSettingsPage = document.getElementById('openSettingsPage');
@@ -1928,13 +1924,19 @@ settingsModal?.addEventListener('click', (e) => {
 
 openSettingsPage?.addEventListener('click', () => {
   settingsModal.style.display = 'none';
-  renderSettings();
+  location.hash = '#/settings';
 });
 
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && settingsModal.style.display === 'flex') {
     settingsModal.style.display = 'none';
   }
+});
+
+dom('contactForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  alert('Thanks! BorrowBox is a demo, so messages are not actually sent.');
+  e.target.reset();
 });
 
 const agreeBtn = dom('agreeBtn');

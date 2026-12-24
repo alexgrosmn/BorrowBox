@@ -31,7 +31,7 @@ BorrowBox is a community marketplace for lending and renting everyday items like
 **Accounts and reviews**
 - Sign up and log in, with a settings page to change your name, email, or password, log out, or delete your account
 - 1–5 star seller reviews with written comments
-- Seller profiles showing average rating, review history, and lend/lease counts
+- Seller profiles showing average rating, review history, and how many items were rented out or lent
 
 **Community pages**
 - Community Guidelines (with an "I Agree" acknowledgement), About Us, and Contact
@@ -61,8 +61,9 @@ Open `index.html` in any modern browser. Keep `logo.png` in the same folder so t
 
 ```
 BorrowBox/
-├── index.html   # The whole app: markup, styles, and scripts
-├── logo.png     # Header logo
+├── index.html      # The whole app: markup, styles, and scripts
+├── logo.png        # Header logo
+├── logo-white.png  # Logo used in this README
 └── README.md
 ```
 
