@@ -10,7 +10,7 @@
     --card: #ffffff;
     --accent: #2466ff;
     --muted: #6b7280;
-    --panel-fill: #e0e0e0; /* darker grey as requested */
+    --panel-fill: #e0e0e0;
     --panel-border: #cfcfcf;
     --black-border: #000000;
   }
@@ -23,7 +23,6 @@
     -webkit-font-smoothing:antialiased;
     -moz-osx-font-smoothing:grayscale;
   }
-  /* Main page container - top spacing changes per page */
   main{max-width:1100px;margin:110px auto 40px;padding:12px;min-height:60vh}
   /* Header fixed */
   header{
@@ -36,7 +35,6 @@
     top:0;left:0;right:0;
     z-index:120;
   }
-  /* Non-home pages: visible grey header bar starting under logo and extending up */
   body.page header{ background:var(--panel-fill); height:120px; }
 
   #topActions {
@@ -50,7 +48,7 @@
     display:flex;
     flex-direction:column;
     align-items:center;
-    pointer-events:none; /* so it doesn't block page clicks */
+    pointer-events:none;
     top:6px;
     transition:transform .28s, height .28s;
   }
@@ -58,17 +56,15 @@
     height:220px;
     object-fit:contain;
     display:block;
-    pointer-events:none; /* clickable if desired, but generally hidden by onerror */
+    pointer-events:none;
   }
   #revText { 
     width: 100%; 
     resize: none;
   }
-  /* HOMEPAGE: bigger logo and lower */
   body.home .center-logo img{ height:520px; }
   body.home .center-logo{ transform:translateX(-50%) translateY(-11vh); }
 
-  /* OTHER PAGES: smaller logo, slightly lower */
   body.page .center-logo img{ height:200px; }
   body.page .center-logo{ transform:translateX(-50%) translateY(-6vh); }
   /* left burger area */
@@ -83,10 +79,8 @@
   /* three bar lines */
   .burger-lines{width:18px;height:2px;background:#222;box-shadow:0 6px 0 #222,0 -6px 0 #222}
 
-  /* attached tab (visual) - will move when sidebar opens */
   .hamburger-tab{position:absolute;left:220px;top:18px;width:44px;height:44px;border-radius:8px;background:var(--card);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(20,30,80,0.06);pointer-events:none;transition:transform .28s}
   .hamburger-tab .hamburger-lines{width:18px;height:2px;background:#222;box-shadow:0 6px 0 #222,0 -6px 0 #222}
-  /* when sidebar open, move burger & tab right to appear attached */
   .sidebar-open .burger-btn{ transform: translateX(260px); }
   .sidebar-open .hamburger-tab{ transform: translateX(260px); }
   .right-actions{display:flex;align-items:center;gap:12px;z-index:130;position:absolute;right:20px;top:12px}
@@ -133,7 +127,6 @@
     border-radius:10px;
     padding:14px;
   }
-  /* Black-border only panel (no fill) for filters and dashboard boxes */
   .panel-border{
     background:transparent;
     border:2px solid var(--black-border);
@@ -148,12 +141,10 @@
   .item-card img{width:100%;height:140px;object-fit:cover;border-radius:6px}
   .price{font-weight:700;margin-top:8px}
 
-  /* filters tweaks: reduce gap above title by reducing padding */
   .filters h4{ margin-top:0; margin-bottom:8px; padding-top:0; }
   .filters {
     align-self: flex-start; 
   }
-  /* inline label + select container for "Type" */
   .inline-row{display:flex;align-items:center;gap:8px}
   .inline-row label{display:inline-block;margin:0;font-size:13px;color:var(--muted)}
 
@@ -166,11 +157,10 @@
   .btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
   .small-input{padding:8px;border-radius:8px;border:1px solid #e5e7eb;width:100%}
 
-  /* Removes underline from the seller link text and stars */
   #sellerLink,
   #sellerLink:hover {
       text-decoration: none;
-      cursor: pointer; /* Keep the pointer cursor to show it's clickable */
+      cursor: pointer;
   }
 
   /* forms & dashboard */
@@ -225,18 +215,18 @@
 
   .star-rating {
     display: flex;
-    flex-direction: row-reverse; /* Reverse direction so 5 is on the left */
+    flex-direction: row-reverse;
     justify-content: flex-end;
     margin: 0px 0 16px 0;
   }
 
   .star-rating input {
-    display: none; /* Hide the actual radio buttons */
+    display: none;
   }
 
   .star-rating label {
       font-size: 28px;
-      color: var(--muted); /* Use muted color for empty stars */
+      color: var(--muted);
       cursor: pointer;
       padding: 0 2px;
       transition: color 0.2s;
@@ -264,7 +254,7 @@
 
   .inline-stars {
     color: #C39C00; 
-    font-size: 14px; /* Slightly smaller for inline text */
+    font-size: 14px;
     letter-spacing: 1px;
     margin-left: 5px;
     font-weight: 500;
@@ -280,11 +270,9 @@
     .right-actions{right:10px; top:10px}
   }
 
-  /* page spacing adjustments */
-  body.page main{ margin-top:160px; }  /* more top margin on non-home pages so logo/header not overlap */
+  body.page main{ margin-top:160px; }
   body.home main{ margin-top:110px; }
 
-  /* subtle focus outline for interactive things */
   a:focus, button:focus, input:focus, select:focus, textarea:focus{ outline: 3px solid rgba(36,102,255,0.14); outline-offset:2px; }
   
   .modal-bg {
@@ -492,15 +480,12 @@
 <header>
   <div class="left-burger">
     <button id="burger" class="burger-btn" aria-label="Open menu"><div class="burger-lines" aria-hidden="true"></div></button>
-    <!-- hamburger tab visual attached to sidebar; hidden from pointer events -->
   </div>
 
-  <!-- center logo - uses logo.png in same folder if present -->
   <div class="center-logo">
     <img id="mainLogo" src="logo.png" alt="BorrowBox Logo" onerror="this.style.display='none'">
   </div>
 
-  <!-- top-right actions (positioned absolutely to keep same spot across pages) -->
   <div class="right-actions" id="topActions">
     <div id="user-greeting" class="small" style="display:none;cursor:pointer">Hi, <span id="gname"></span></div>
     <button class="btn" id="loginBtn">Log in / Sign up</button>
@@ -548,7 +533,6 @@
           <h3>Add Item</h3>
         </div>
 
-        <!-- Guidelines Button -->
         <div class="box-card" data-go="#/guidelines">
           <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="black" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <rect x="3" y="2" width="18" height="20" rx="2" ry="2"></rect>
@@ -567,7 +551,6 @@
       <div class="home-slogan">Borrow, Rent, Share — All in One Place.</div>
     </div>
 
-    <!-- Contact footer shown on all pages except Contact page -->
     <div id="globalContactFooter" style="position:fixed;left:0;right:0;bottom:10px;text-align:center;font-size:13px;color:var(--muted);z-index:50">
       Contact: alexandeg@umca.school • dominic.p@umca.school
     </div>
@@ -632,7 +615,7 @@
           <img id="itemImage" src="" alt="Item image">
           <div class="detail-info">
             <h2 id="itemName">Item name</h2>
-            <p id="itemShort" class="muted" style="display:none"></p> <!-- not used; keep for compatibility -->
+            <p id="itemShort" class="muted" style="display:none"></p>
             <div id="priceBlock" style="margin-top:8px"></div>
             <div style="margin-top:10px">Seller: <a href="#" id="sellerLink"></a></div>
 
@@ -890,7 +873,6 @@
   </div>
 </div>
 
-  <!-- EDIT ITEM MODAL (full fields, matches Add Item) -->
   <div id="editModal" class="modal-bg">
   <div class="modal">
     <h3>Edit item</h3>
@@ -959,29 +941,22 @@
 </main>
 
 <script>
-/* small helper */
 const dom = id => document.getElementById(id);
 
 /* initial data (localStorage) */
-/* initial data (localStorage) */
-/* initial data (localStorage) */
 function initialData(){
-  // 1. Initialize bb_items to an empty array if it doesn't exist
   if(!localStorage.getItem('bb_items')){
     localStorage.setItem('bb_items', JSON.stringify([])); 
   }
   
-  // 2. Initialize bb_users to an empty array if it doesn't exist
   if(!localStorage.getItem('bb_users')) {
     localStorage.setItem('bb_users', JSON.stringify([]));
   }
   
-  // 3. Initialize bb_sellers to an empty array if it doesn't exist
   if(!localStorage.getItem('bb_sellers')) {
     localStorage.setItem('bb_sellers', JSON.stringify([]));
   }
   
-  // 4. Initialize bb_transactions to an empty array if it doesn't exist
   if(!localStorage.getItem('bb_transactions')) {
     localStorage.setItem('bb_transactions', JSON.stringify([]));
   }
@@ -994,15 +969,12 @@ function prefillAddItemForm() {
     const sellerDisplay = dom('ai_sellerDisplay');
 
     if (user && sellerInput && sellerDisplay) {
-        // 1. Set the value in the hidden input field (this is what gets saved)
         sellerInput.value = user.name;
         
-        // 2. Update the display div so the user can see their name
         sellerDisplay.textContent = user.name;
     } else if (sellerDisplay) {
-        // Handle case where user is not logged in
         sellerDisplay.innerHTML = 'You must <a href="#" onclick="dom(\'loginModal\').style.display=\'flex\'; return false;">Log in</a> to list an item.';
-        sellerInput.value = ''; // Ensure the hidden field is empty if not logged in
+        sellerInput.value = '';
     }
 }
 
@@ -1051,7 +1023,6 @@ window.addEventListener('load', ()=> {
   route(); 
 });
 
-/* Sidebar toggle & attached movement */
 const sidebar = dom('sidebar');
 const burger = dom('burger');
 burger.addEventListener('click', ()=> {
@@ -1068,20 +1039,17 @@ document.querySelectorAll('.home-grid .box-card').forEach(c=> c.addEventListener
 function updateLoginDependentUI() {
     const user = getCurrentUser();
     if (user) {
-        // If logged in, hide the login button and show the greeting
         dom('loginBtn').style.display = 'none';
         if (dom('gname')) {
             dom('gname').textContent = user.name;
         }
         dom('user-greeting').style.display = 'inline-block';
     } else {
-        // If logged out, show the login button and hide the greeting
         dom('loginBtn').style.display = 'inline-block';
         dom('user-greeting').style.display = 'none';
     }
 }
 
-// Function to handle the entire logout process
 function logout() {
     if (!confirm('Sign out?')) return; 
 
@@ -1089,10 +1057,9 @@ function logout() {
     alert('Logged out successfully.');
 
     updateLoginDependentUI();
-    if (typeof prefillAddItemForm === 'function') prefillAddItemForm(); // Clears seller name on Add Item page
-    if (typeof renderDashboard === 'function') renderDashboard();   // Shows empty dashboard
+    if (typeof prefillAddItemForm === 'function') prefillAddItemForm();
+    if (typeof renderDashboard === 'function') renderDashboard();
     
-    // Redirect home
     location.hash = '#/'; 
 }
 
@@ -1146,17 +1113,14 @@ saveSettingsBtn?.addEventListener('click', () => {
     return;
   }
 
-  // Update current user
   const users = JSON.parse(localStorage.getItem('bb_users') || '[]');
 const index = users.findIndex(u => u.email === user.email);
 
-// Update current user
 const oldEmail = user.email;
 user.name = newName;
 user.email = newEmail;
 localStorage.setItem('bb_current', JSON.stringify(user));
 
-// Update the matching record
 if (index !== -1) {
   users[index].name = newName;
   users[index].email = newEmail;
@@ -1209,12 +1173,10 @@ deleteAccountBtn?.addEventListener('click', () => {
 
   if (!confirm("Are you sure you want to delete your account? This cannot be undone.")) return;
 
-  // Remove from user list
   let users = JSON.parse(localStorage.getItem('bb_users') || '[]');
   users = users.filter(u => u.email !== user.email);
   localStorage.setItem('bb_users', JSON.stringify(users));
 
-  // Remove current login
   localStorage.removeItem('bb_current');
 
   alert("Your account has been deleted.");
@@ -1228,7 +1190,6 @@ function renderGuidelines() {
 
 function renderContact() {
     dom('content').innerHTML = dom('page-contact').innerHTML;
-    // You might add logic here to handle the form submission later
 }
 
 function renderAbout() {
@@ -1310,13 +1271,11 @@ function renderItem(id){
     const b = document.createElement('button'); b.className='btn primary'; b.textContent='Rent'; b.onclick = ()=> startCheckout('rent');
     actionButtons.appendChild(b);
   } else {
-    // This is the 'borrow' option
     priceBlock.innerHTML = `<div class="price">Available to borrow (free)</div>`;
     const b = document.createElement('button'); b.className='btn primary'; b.textContent='Borrow'; b.onclick = ()=> startCheckout('borrow');
     actionButtons.appendChild(b);
   }
 
-  // Reviews UI
   const reviewWrap = dom('reviewFormWrap');
   const user = getCurrentUser();
   reviewWrap.innerHTML = '';
@@ -1381,15 +1340,12 @@ function getAverageRatingDisplay(itemSeller) {
     const sum = validRatings.reduce((a, b) => a + b, 0);
     const avgRating = sum / validRatings.length;
     
-    // Calculate filled and empty stars for display
     const roundedRating = Math.round(avgRating);
     const filledStars = '★'.repeat(roundedRating);
     const emptyStars = '☆'.repeat(5 - roundedRating);
     
-    // Format the average to one decimal place
     const avgText = avgRating.toFixed(1);
 
-    // Returns formatted HTML string
     return `<span class="inline-stars">${filledStars}${emptyStars} (${avgText})</span>`;
 }
 function showSeller(name){
@@ -1399,13 +1355,13 @@ function showSeller(name){
   dom('sellerStats').textContent = `Sold: ${seller.sold} • Leased: ${seller.leased} • Lended: ${seller.lended}`;
   
   const rv = dom('sellerReviews'); 
-  rv.innerHTML = ''; // Clear previous reviews
+  rv.innerHTML = '';
 
   const reviews = seller.reviews || [];
 
   if(reviews.length === 0) {
       rv.innerHTML = '<div class="muted-small">No reviews yet.</div>';
-      return; // Exit if no reviews
+      return;
   }
   
   reviews.slice().reverse().forEach(r => {
@@ -1446,17 +1402,13 @@ function addReview(sellerName, review){
 }
 
 function getSellerAddress(sellerName) {
-    // This provides a consistent mock address based on the seller name.
-    // In the future, this will look up the address from the user's settings in localStorage.
     const addresses = {
         "Alex": "101 Main Street, Anytown",
         "Dominic": "543 Maple Drive, Suburbia",
         "BorrowBox_Admin": "22 Oak Lane, Central City",
-        // Fallback for any other seller
         "default": "456 Commerce Way, Business District" 
     };
     
-    // Simple check to match the seller name to an address, falling back to default
     const addressKey = Object.keys(addresses).find(key => sellerName.includes(key)) || "default";
     return addresses[addressKey];
 }
@@ -1470,15 +1422,12 @@ function setupDeliveryListeners() {
         radio.addEventListener('change', (e) => {
             const val = e.target.value;
             
-            // Address input is ONLY shown for 'meet' (neutral location)
             addressWrap.style.display = (val === 'meet') ? 'block' : 'none';
             
-            // Drop-off info text is ONLY shown for 'drop'
             dropInfo.style.display = (val === 'drop') ? 'block' : 'none';
         });
     });
     
-    // Ensure the initial state (checked radio on load) is correct
     const initialState = document.querySelector('input[name="delivery"]:checked').value;
     addressWrap.style.display = (initialState === 'meet') ? 'block' : 'none';
     dropInfo.style.display = (initialState === 'drop') ? 'block' : 'none';
@@ -1535,18 +1484,14 @@ if(dom('addItemForm')) {
 function startCheckout(mode, itemId = currentItem ? currentItem.id : location.hash.split('/').pop()) {
     const user = getCurrentUser();
 
-    // 🎯 FIX: Check for currentItem before proceeding
     if (!currentItem) return alert('No item selected or page not fully loaded.');
 
     if (!user) {
-        // Save what the user wanted to do before opening login
         sessionStorage.setItem('bb_pending', JSON.stringify({ itemId: currentItem.id, mode }));
-        // Assuming triggerLogin shows the modal, we'll use the direct DOM call for clarity
         dom('loginModal').style.display = 'flex'; 
         return;
     }
 
-    // If logged in, clear any pending state and continue
     sessionStorage.removeItem('bb_pending');
     location.hash = '#/checkout/' + currentItem.id;
 }
@@ -1576,7 +1521,6 @@ if(dom('checkoutForm')) {
     const result = dom('checkoutResult');
     const selectedDelivery = document.querySelector('input[name="delivery"]:checked').value;
     
-    // Retrieve item details stored in the renderCheckout function
     const itemId = location.hash.split('/')[2]; 
     const allItems = JSON.parse(localStorage.getItem('bb_items') || '[]');
     const checkoutItem = allItems.find(item => item.id === itemId);
@@ -1592,7 +1536,6 @@ if(dom('checkoutForm')) {
     let confirmationMessage = '';
     let txAddressDetail = '';
 
-    // --- Delivery Logic ---
     if (selectedDelivery === 'meet') {
         if (!address || !time) {
             result.innerHTML = '<span style="color:red">Please enter a meeting address and time for a neutral location.</span>';
@@ -1601,17 +1544,15 @@ if(dom('checkoutForm')) {
         confirmationMessage = `Your meeting for <strong>${checkoutItem.title}</strong> is confirmed. Meeting at <strong>${address}</strong> at <strong>${time}</strong>.`;
         txAddressDetail = address;
     } else if (selectedDelivery === 'home') {
-        const sellerAddress = getSellerAddress(checkoutItem.seller); // Get the mock address
+        const sellerAddress = getSellerAddress(checkoutItem.seller);
         confirmationMessage = `Your purchase of <strong>${checkoutItem.title}</strong> is confirmed. The seller's location is <strong>${sellerAddress}</strong>. Please contact the seller to arrange a specific time.`;
         txAddressDetail = sellerAddress;
     } else if (selectedDelivery === 'drop') {
-        // Generate a simple, random 6-digit code for the mock-up
         const dropCode = Math.floor(100000 + Math.random() * 900000);
         confirmationMessage = `Your transaction for <strong>${checkoutItem.title}</strong> is confirmed. The drop-off code is: <strong>${dropCode}</strong>.`;
         txAddressDetail = `Drop-off code: ${dropCode}`;
     }
     
-    // --- Transaction Saving ---
     const txs = JSON.parse(localStorage.getItem('bb_transactions')||'[]');
     const tx = { 
         id:'t'+Date.now(), 
@@ -1630,12 +1571,10 @@ if(dom('checkoutForm')) {
     localStorage.setItem('bb_transactions', JSON.stringify(txs));
     incrementSellerCounter(checkoutItem.seller, pending.mode);
     
-    // --- Display Result ---
     result.innerHTML = `<div class="panel-fill" style="margin-top:10px">${confirmationMessage}</div>`;
     sessionStorage.removeItem('bb_pending');
     renderDashboard();
     
-    // Disable form fields after successful submission
     form.querySelectorAll('input, button').forEach(el => el.disabled = true);
   });
 }
@@ -1691,7 +1630,6 @@ function renderDashboard(){
 const myTx = txs.filter(t => t.buyer === user.name || t.seller === user.name);
 
 dom('myTrans').innerHTML = myTx.length ? myTx.map(t => {
-  // find the item so we can get its image
   const items = JSON.parse(localStorage.getItem('bb_items') || '[]');
   const item = items.find(i => i.id === t.itemId);
   const imgSrc = item && item.image ? item.image : 'https://via.placeholder.com/100x80?text=No+Image';
@@ -1749,7 +1687,6 @@ dom('editForm').addEventListener('submit', async (e)=> {
   let items = JSON.parse(localStorage.getItem('bb_items')||'[]');
   const idx = items.findIndex(i=>i.id===id);
   if(idx===-1) return alert('Item not found');
-  // process file input into base64 if chosen
   const fileInput = dom('edit_imageFile');
   let newImage = '';
   if(fileInput && fileInput.files && fileInput.files[0]){
@@ -1785,11 +1722,9 @@ function removeItem(id){
   renderDashboard();
 }
 /* AUTH */
-// --- AUTH FUNCTIONALITY ---
 dom('closeLogin').addEventListener('click', ()=> dom('loginModal').style.display='none');
 dom('closeSignup').addEventListener('click', ()=> dom('signupModal').style.display='none');
 
-// Switch modals
 dom('openSignupFromLogin').addEventListener('click', (e)=>{
   e.preventDefault();
   dom('loginModal').style.display='none';
@@ -1801,7 +1736,6 @@ dom('openLoginFromSignup').addEventListener('click', (e)=>{
   dom('loginModal').style.display='flex';
 });
 
-// --- SIGN UP ---
 dom('signupForm').addEventListener('submit',(e)=>{
   e.preventDefault();
   const name = dom('signupName').value.trim();
@@ -1824,7 +1758,6 @@ dom('signupForm').addEventListener('submit',(e)=>{
   dom('loginModal').style.display='flex';
 });
 
-// --- LOG IN ---
 dom('loginForm').addEventListener('submit',(e)=>{
   e.preventDefault();
   const email = dom('loginEmail').value.trim();
@@ -1850,21 +1783,19 @@ function getCurrentUser() {
 function setCurrentUser(user) {
     localStorage.setItem('bb_current', JSON.stringify(user));
 
-    updateLoginDependentUI(); // Updates header greeting/button
+    updateLoginDependentUI();
 
     if (typeof route === 'function') {
         route(location.hash);
     }
     
-    // Auto-resume borrow/rent process if one was waiting before login
     const pending = JSON.parse(sessionStorage.getItem('bb_pending') || 'null');
     if (pending && typeof startCheckout === 'function') {
         startCheckout(pending.mode, pending.itemId);
-        sessionStorage.removeItem('bb_pending'); // Clear state after resuming
+        sessionStorage.removeItem('bb_pending');
     }
 }
 
-/* triggerLogin helper */
 function triggerLogin(after){
   dom('loginModal').style.display='flex';
   const old = localStorage.getItem('bb_current');
@@ -1876,7 +1807,6 @@ function triggerLogin(after){
   },200);
 }
 
-/* footer visibility: hide on contact page */
 function updateFooterVisibility(){
   const footer = dom('globalContactFooter');
   const hash = location.hash || '#/';
@@ -1894,12 +1824,10 @@ document.addEventListener('DOMContentLoaded', () => {
         document.body.classList.add('page'); 
     }
     
-    // Call the rendering functions to populate the HTML *before* attaching listeners
     if (typeof renderShop === 'function') renderShop();
     if (typeof renderDashboard === 'function') renderDashboard();
     if (typeof updateFooterVisibility === 'function') updateFooterVisibility();
 
-    /* 1. Dashboard Listings Delegation (Edit/Remove) */
     if (dom('myListings')) {
         dom('myListings').addEventListener('click', (e) => {
             const button = e.target.closest('button');
@@ -1920,7 +1848,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    /* 2. Dashboard Transaction Delegation (Clear) */
     if (dom('myTrans')) {
         dom('myTrans').addEventListener('click', (e) => {
             const button = e.target.closest('button');
@@ -1938,19 +1865,15 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
     
-    /* 3. Sign In/Out Delegation (Top Right Corner) */
     if (dom('topActions')) {
         dom('topActions').addEventListener('click', (e) => {
             const loginBtn = dom('loginBtn');
             const userGreeting = dom('user-greeting');
-            // Assuming getCurrentUser() is defined outside this block
             const user = typeof getCurrentUser === 'function' ? getCurrentUser() : null; 
 
-            // Handle Login click
             if (e.target.closest('#loginBtn') && !user) {
                 dom('loginModal').style.display = 'flex';
             
-            // Handle Sign Out click
             } else if (e.target.closest('#user-greeting') && user) {
                 logout();
             }     
@@ -1958,7 +1881,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 });
 
- // === SETTINGS MODAL LOGIC ===
  const settingsModal = document.getElementById('settingsModal');
 const openSettingsModal = document.getElementById('openSettingsModal');
 const closeSettings = document.getElementById('closeSettings');
@@ -1976,7 +1898,6 @@ logoutBtn?.addEventListener('click', () => {
   logout();
 });
 
-// Get user info from localStorage
 function loadUserInfo() {
   const loggedInUser = JSON.parse(localStorage.getItem('bb_current'));
 
@@ -1989,32 +1910,27 @@ function loadUserInfo() {
   }
 }
 
-// Open modal when clicking sidebar "Settings"
 openSettingsModal?.addEventListener('click', (e) => {
   e.preventDefault();
   loadUserInfo();
   settingsModal.style.display = 'flex';
 });
 
-// Close modal when clicking ×
 closeSettings?.addEventListener('click', () => {
   settingsModal.style.display = 'none';
 });
 
-// Clicking outside modal closes it
 settingsModal?.addEventListener('click', (e) => {
   if (e.target === settingsModal) {
     settingsModal.style.display = 'none';
   }
 });
 
-// "More Settings" button → show full settings page
 openSettingsPage?.addEventListener('click', () => {
   settingsModal.style.display = 'none';
   renderSettings();
 });
 
-// Close modal with ESC key
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && settingsModal.style.display === 'flex') {
     settingsModal.style.display = 'none';
