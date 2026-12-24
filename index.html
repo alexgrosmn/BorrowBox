@@ -1041,9 +1041,7 @@ function route(){
   else showPage('#page-home');
 }
 window.addEventListener('hashchange', route);
-window.addEventListener('load', ()=> {
-  route(); 
-});
+document.addEventListener('DOMContentLoaded', route);
 
 const sidebar = dom('sidebar');
 const burger = dom('burger');
